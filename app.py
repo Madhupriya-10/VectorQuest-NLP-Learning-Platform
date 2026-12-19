@@ -20,6 +20,7 @@ st.set_page_config(
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0');
 
 :root {
     --ink: #292647;
@@ -29,10 +30,16 @@ st.markdown("""
     --border: #dcd5f1;
 }
 
-/* ---------- Base ---------- */
+/* ---------- Base (preserve Material icon fonts so ligatures never show as text) ---------- */
 .stApp, .stApp p, .stApp li, .stApp label, .stApp input,
-.stApp textarea, .stApp button, .stApp span:not([class*="material"]) {
+.stApp textarea, .stApp button {
     font-family: 'Nunito Sans', sans-serif;
+}
+
+[data-testid="stIconMaterial"],
+.material-symbols-rounded,
+.material-icons {
+    font-family: 'Material Symbols Rounded', 'Material Icons', sans-serif !important;
 }
 
 .stApp {
@@ -53,7 +60,7 @@ st.markdown("""
     visibility: hidden;
 }
 
-/* Main content: leave room for the header so nothing is clipped */
+/* Main content */
 [data-testid="stMainBlockContainer"] {
     max-width: 1180px;
     padding-top: 3.2rem;
@@ -62,7 +69,7 @@ st.markdown("""
     padding-right: 2rem;
 }
 
-/* ---------- Typography (compact scale) ---------- */
+/* ---------- Typography ---------- */
 h1, h2, h3, h4 {
     font-family: 'Poppins', sans-serif !important;
     color: #29234f !important;
@@ -85,30 +92,36 @@ hr {
     margin: 1rem 0 !important;
 }
 
-/* ---------- Sidebar: fixed, compact width ---------- */
+/* ---------- Sidebar: fixed width, clean alignment, zero overlap ---------- */
 [data-testid="stSidebar"][aria-expanded="true"] {
-    width: 270px !important;
-    min-width: 270px !important;
-    max-width: 270px !important;
+    width: 280px !important;
+    min-width: 280px !important;
+    max-width: 280px !important;
 }
 [data-testid="stSidebar"] {
     background: linear-gradient(180deg, #e6deff 0%, #eaf3ff 100%);
     border-right: 1px solid #d5ccef;
 }
+[data-testid="stSidebar"],
+[data-testid="stSidebar"] div,
+[data-testid="stSidebar"] section {
+    box-sizing: border-box;
+}
 [data-testid="stSidebarHeader"] {
     height: auto !important;
-    min-height: 0 !important;
-    padding: 0.5rem 0.75rem 0 0.75rem !important;
+    min-height: 2.5rem !important;
+    padding: 0.5rem 0.75rem 0.25rem 0.75rem !important;
     margin-bottom: 0 !important;
 }
 [data-testid="stSidebarUserContent"] {
-    padding: 0 1.1rem 1.2rem 1.1rem !important;
+    padding: 0.25rem 1rem 1.25rem 1rem !important;
 }
 [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
-    gap: 0.55rem !important;
+    gap: 0.45rem !important;
 }
-[data-testid="stSidebar"] hr {
-    margin: 0.5rem 0 !important;
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {
+    width: 100% !important;
+    margin-bottom: 0 !important;
 }
 
 /* Brand block */
@@ -116,7 +129,8 @@ hr {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 2px 0 4px 0;
+    width: 100%;
+    padding: 2px 0 6px 0;
 }
 .brand-icon {
     width: 44px;
@@ -141,25 +155,39 @@ hr {
     font-size: 0.8rem;
     color: #66647e;
     margin-top: 2px;
+    line-height: 1.25;
 }
 
-/* Small section labels in the sidebar */
+/* Section labels with breathing room so they never overlap cards below */
 .side-label {
     font-size: 0.72rem;
     font-weight: 800;
     letter-spacing: 1.1px;
     text-transform: uppercase;
     color: #7a7396;
-    margin: 6px 0 0 2px;
+    margin: 14px 0 8px 2px;
+    padding: 0;
+    line-height: 1.3;
+    display: block;
+    width: 100%;
 }
 
-/* Navigation radio -> pill buttons without the radio dots */
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] {
-    gap: 6px !important;
+/* Navigation radio: target ONLY option labels inside [role="radiogroup"] */
+[data-testid="stSidebar"] [data-testid="stRadio"] {
+    width: 100% !important;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] label {
-    width: 100%;
-    background: rgba(255,255,255,0.6);
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 100% !important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    background: rgba(255, 255, 255, 0.68);
     border: 1px solid #d9d0f0;
     border-radius: 12px;
     padding: 10px 14px !important;
@@ -167,39 +195,50 @@ hr {
     cursor: pointer;
     transition: all 0.15s ease;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] label > div:first-child {
+/* Hide native radio input & circle cleanly */
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label > div:first-child,
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label input[type="radio"] {
     display: none !important;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] label p {
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label > div:last-child {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label p {
     color: #30294f !important;
     font-size: 0.97rem !important;
     font-weight: 700 !important;
     margin: 0 !important;
+    line-height: 1.3 !important;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label:hover {
     background: #ffffff;
     border-color: #a99ae0;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label:has(input:checked) {
     background: linear-gradient(135deg, #7054c8, #9077e1);
     border-color: #7054c8;
     box-shadow: 0 4px 12px rgba(90, 65, 170, 0.22);
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) p {
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label:has(input:checked) p {
     color: #ffffff !important;
 }
 
 /* Player card */
 .player-card {
-    background: rgba(255,255,255,0.7);
+    width: 100%;
+    background: rgba(255, 255, 255, 0.75);
     border: 1px solid #d9d0f0;
     border-radius: 14px;
     padding: 12px 14px;
+    margin-bottom: 4px;
 }
 .player-top {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    gap: 8px;
 }
 .player-level {
     font-weight: 800;
@@ -210,9 +249,11 @@ hr {
     font-weight: 800;
     font-size: 0.95rem;
     color: #7054c8;
+    white-space: nowrap;
 }
 .bar {
     height: 8px;
+    width: 100%;
     border-radius: 999px;
     background: #e5defa;
     margin: 9px 0 6px 0;
@@ -227,18 +268,27 @@ hr {
 .player-cap {
     font-size: 0.78rem;
     color: #66647e;
+    line-height: 1.3;
 }
 
 /* Achievement rows */
+.ach-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
 .ach {
     display: flex;
     align-items: center;
-    gap: 8px;
-    border-radius: 10px;
-    padding: 7px 12px;
-    margin-bottom: 6px;
+    gap: 10px;
+    width: 100%;
+    border-radius: 11px;
+    padding: 9px 12px;
+    margin: 0;
     font-size: 0.88rem;
     font-weight: 700;
+    line-height: 1.25;
 }
 .ach.on {
     background: #e2f6ec;
@@ -246,7 +296,7 @@ hr {
     color: #17694a;
 }
 .ach.off {
-    background: rgba(255,255,255,0.45);
+    background: rgba(255, 255, 255, 0.55);
     border: 1px dashed #cbc2e6;
     color: #8a859f;
 }
@@ -312,7 +362,7 @@ hr {
     margin-top: 0;
 }
 
-/* Stat cards (equal height, aligned) */
+/* Stat cards */
 .stat-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -886,7 +936,7 @@ ach_html = "".join(
     f'<span>{emoji if unlocked else "🔒"}</span><span>{name}</span></div>'
     for emoji, name, unlocked in achievements
 )
-st.sidebar.markdown(ach_html, unsafe_allow_html=True)
+st.sidebar.markdown(f'<div class="ach-list">{ach_html}</div>', unsafe_allow_html=True)
 
 # ----------------------------------------------------------------------------
 # PAGES
@@ -1057,13 +1107,10 @@ elif page == "🤖 Train & Predict":
     n_train, n_test, accuracy = evaluate_model()
 
     c1, c2, c3 = st.columns(3)
-
     with c1:
         st.metric("Training Reviews", n_train)
-
     with c2:
         st.metric("Test Reviews", n_test)
-
     with c3:
         st.metric("Test Accuracy", f"{accuracy * 100:.1f}%")
 
@@ -1074,192 +1121,59 @@ elif page == "🤖 Train & Predict":
     st.write("Choose a sample review from the dropdown, or enter your own review below.")
 
     examples = [
+        "Custom input...",
         "Best movie ever",
-        "This is the best movie ever",
         "Absolutely loved this movie",
-        "I loved every minute of this amazing movie",
-        "The acting was fantastic and the story was wonderful",
-        "This is a brilliant film that I highly recommend",
         "Worst movie ever",
-        "This is the worst movie ever",
-        "The movie was boring and the acting was terrible",
-        "The story was awful and very disappointing",
-        "I hated every minute of this horrible film",
         "The movie was okay",
-        "It was an average film with nothing special",
-        "The acting was good but the story was boring",
-        "Great visuals but disappointing acting",
-        "I liked the music but hated the ending",
-        "The story was interesting but too slow"
+        "The acting was good but the story was boring"
     ]
 
-    example_choice = st.selectbox(
-        "Choose an example review",
-        examples,
-        index=0,
-        key="review_example"
+    chosen_example = st.selectbox("Sample reviews", examples)
+    default_text = "" if chosen_example == "Custom input..." else chosen_example
+
+    review_input = st.text_area(
+        "Movie review",
+        value=default_text,
+        height=110,
+        placeholder="Type or paste a movie review here..."
     )
 
-    review = st.text_area(
-        "Write your own review (optional)",
-        placeholder="Type a movie review here. For example: The story was fantastic and the acting was excellent.",
-        height=130,
-        key="sentiment_review"
-    )
-
-    st.caption("Your typed review takes priority. If the text box is empty, the selected example is analyzed.")
-
-    if st.button("🔍 Analyze Sentiment", use_container_width=True):
-        final_review = review.strip() if review.strip() else example_choice
-
-        if not final_review:
-            st.warning("Please type a review or choose an example.")
+    if st.button("Analyze Sentiment", use_container_width=True):
+        cleaned_input = review_input.strip()
+        if not cleaned_input:
+            st.warning("Please enter a movie review first.")
         else:
-            result, method = hybrid_sentiment(final_review, model)
+            sentiment, reason = hybrid_sentiment(cleaned_input, model)
 
-            model_probabilities = model.predict_proba([final_review])[0]
-            model_classes = list(model.named_steps["classifier"].classes_)
-
-            details = {
-                "positive": (
-                    "😊", "POSITIVE", "#16845B",
-                    "The review expresses a favorable opinion."
-                ),
-                "negative": (
-                    "😞", "NEGATIVE", "#C34F5C",
-                    "The review expresses an unfavorable opinion."
-                ),
-                "neutral": (
-                    "⚖️", "NEUTRAL / MIXED", "#98650D",
-                    "The review may be balanced, mixed, or lack a clear overall opinion."
-                )
-            }
-
-            emoji, label, color, description = details[result]
-
-            st.markdown("### Prediction Result")
-
-            st.markdown(f"""
-            <div class="section-card" style="border-left:6px solid {color};">
-                <div style="font-size:26px;font-weight:800;color:{color};">
-                    {emoji} {label}
-                </div>
-                <p style="margin-top:10px;">{description}</p>
-                <p><strong>Decision method:</strong> {method}</p>
-            </div>
-            """, unsafe_allow_html=True)
-
-            st.markdown("#### Machine-Learning Model Probabilities")
-
-            probability_df = pd.DataFrame({
-                "Sentiment": [name.capitalize() for name in model_classes],
-                "Estimated Probability": [
-                    float(value) for value in model_probabilities
-                ]
-            }).sort_values("Estimated Probability", ascending=False)
-
-            st.bar_chart(
-                probability_df.set_index("Sentiment"),
-                y="Estimated Probability"
-            )
-
-            st.info(f"Review analyzed: {final_review}")
-
-            st.caption(
-                "The final category uses simple keyword and mixed-sentiment rules "
-                "before falling back to the machine-learning model. The chart shows "
-                "the model's own probabilities, which can differ from the final category."
-            )
-
-            if st.session_state.last_review_analyzed != final_review:
+            if cleaned_input != st.session_state.last_review_analyzed:
+                st.session_state.last_review_analyzed = cleaned_input
                 st.session_state.prediction_count += 1
-                st.session_state.last_review_analyzed = final_review
+                st.session_state.xp += 10
 
-    st.markdown("---")
-    st.markdown("### 🧪 How the Model Works")
-
-    with st.expander("1. TF-IDF Text Vectorization"):
-        st.write(
-            "TF-IDF converts text into numerical features based on the words "
-            "and phrases in a review."
-        )
-
-    with st.expander("2. Logistic Regression"):
-        st.write(
-            "The classifier learns patterns associated with positive, negative, "
-            "and neutral examples."
-        )
-
-    with st.expander("3. Mixed Sentiment"):
-        st.write(
-            "Rules identify reviews containing both positive and negative keywords. "
-            "This demonstration groups mixed reviews with neutral reviews."
-        )
-
-    with st.expander("View Training Dataset"):
-        st.dataframe(
-            pd.DataFrame(REVIEWS, columns=["Review", "Sentiment"]),
-            hide_index=True,
-            use_container_width=True
-        )
+            if sentiment == "positive":
+                st.success(f"**Sentiment: Positive** — {reason}")
+            elif sentiment == "negative":
+                st.error(f"**Sentiment: Negative** — {reason}")
+            else:
+                st.info(f"**Sentiment: Neutral / Mixed** — {reason}")
 
 elif page == "📘 NLP Lab":
-    page_header("📘", "NLP Learning Lab", "Explore the concepts behind VectorQuest.")
+    page_header("📘", "NLP Lab", "Core building blocks behind text representation and classification.")
 
-    with st.expander("What is Natural Language Processing?", expanded=True):
-        st.write(
-            "Natural Language Processing (NLP) is a branch of AI that helps "
-            "computers process and analyze human language."
-        )
+    st.markdown("""
+    <div class="section-card">
+        <h3>1. One-Hot & Binary Vectors</h3>
+        <p>Each word in a fixed vocabulary gets a unique index. A one-hot vector puts a <code>1</code> at that word's position and <code>0</code> everywhere else, while multi-word binary vectors mark every vocabulary word present in a text.</p>
+    </div>
+    <div class="section-card">
+        <h3>2. TF-IDF & N-grams</h3>
+        <p>Term Frequency–Inverse Document Frequency (TF-IDF) weights words by how important they are in a review relative to the dataset, and bigrams (1–2 n-grams) help capture short two-word patterns.</p>
+    </div>
+    <div class="section-card">
+        <h3>3. Logistic Regression & Negation Handling</h3>
+        <p>Logistic Regression learns linear weights over text features to estimate sentiment classes, paired here with simple negation and phrase checks for mixed or neutral reviews.</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    with st.expander("What is One-Hot Encoding?"):
-        st.write(
-            "One-hot encoding represents each vocabulary word using a vector "
-            "with a single 1 and zeros elsewhere."
-        )
-        st.code(
-            "cat  → [1, 0, 0, 0]\n"
-            "dog  → [0, 1, 0, 0]\n"
-            "fish → [0, 0, 1, 0]\n"
-            "bird → [0, 0, 0, 1]"
-        )
-
-    with st.expander("What is a Document-Term Vector?"):
-        st.write(
-            "A binary sentence vector marks a vocabulary word with 1 when it "
-            "appears in a sentence and 0 when it does not."
-        )
-        st.code("Sentence: cat and dog\nVector:   [1, 1, 0, 0]")
-
-    with st.expander("What is TF-IDF?"):
-        st.write(
-            "TF-IDF weights words based on their occurrence in a document "
-            "and how informative they are across a collection."
-        )
-
-    with st.expander("What is Logistic Regression?"):
-        st.write(
-            "Logistic Regression is a supervised machine-learning algorithm "
-            "used here to classify reviews into sentiment categories."
-        )
-
-    with st.expander("How Does Neutral Sentiment Work?"):
-        st.write(
-            "Neutral examples may express an average opinion, no clear opinion, "
-            "or mixed praise and criticism. In this project, mixed and neutral "
-            "are grouped into one category."
-        )
-
-    with st.expander("Project Limitations"):
-        st.write(
-            "The dataset is small and manually labelled for demonstration. "
-            "Keyword rules cannot fully understand sarcasm, context, or complex "
-            "negation. A larger real-world labelled dataset is needed for "
-            "more reliable evaluation."
-        )
-
-st.markdown("""
-<div class="footer">
-    VectorQuest · Learn NLP by playing · Built with Python and Streamlit
-</div>
-""", unsafe_allow_html=True)
+st.markdown('<div class="footer">VectorQuest · Interactive NLP Learning Studio</div>', unsafe_allow_html=True)
